@@ -126,7 +126,16 @@ Example: “Do we have a daily log today?”
 
 ## 8. Notes and replies
 
-A note is a pin on one scene. The user does not have to point at a pixel.
+A note is a pin on one scene. The walk has four types. Send the value on the left. Say the name on the right. Do not invent another type, and do not call a note a client question.
+
+- `question` — **Question.** Someone still needs to answer. That person may be a coworker, someone on the crew, or a client. Every question goes here, including one that is not for the client. Do not leave it off this type, and do not word the note as if the client must answer, unless the user said the client is the one who should answer.
+- `action-required` — **Action Required.** Someone still needs to do the work.
+- `observation` — **Site Observation.** A note that stays off the open list.
+- `approved` — **Approved.** The note is closed.
+
+`list_open_notes` returns Question and Action Required. Site Observation and Approved stay off that list unless you pass `status: "all"`.
+
+The user does not have to point at a pixel.
 
 When they say to leave a note, such as “the window is due next Wednesday because the shipment is late”:
 
@@ -134,7 +143,7 @@ When they say to leave a note, such as “the window is due next Wednesday becau
 2. Call `get_report` and copy `nodeId` from the scene. Do not guess it.
 3. If they named the photo or the view, use that scene. If the log has one photo, use it. If several photos and they did not say which, ask which photo.
 4. If they did not point at a spot, send `uv` as `[0.5, 0.5]`, the middle of the photo. Tell them the note is on that photo and they can drag the pin in the walk.
-5. Use `question` when a client or coworker should answer. Use `action-required` when someone needs to do the work. Use `observation` only when the note should stay off the open list.
+5. Pick the type from the four above. A delay for the crew is `question` or `action-required`. It is still a Question or an Action Required when the client is not the audience.
 6. The author is the person who owns the connection. Do not send an author name.
 
 `uv` is `[x, y]`, each from 0 to 1. `0, 0` is the top left. `1, 1` is the bottom right.
