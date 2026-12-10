@@ -10,6 +10,7 @@ npx skills add criptichood/sitestories-skill
 
 ## What this skill teaches the agent
 
+- Ask which pictures belong to the job before uploading a folder. A batch limit is a ceiling, not a reason to send every file.
 - Find the project the person named, and stop if that project does not exist yet. This connection cannot create a project.
 - Upload site photos in a batch, including a small preview, then confirm them before a report can use them.
 - Write one daily log, or up to five in one call, and hand back each log’s walk link.

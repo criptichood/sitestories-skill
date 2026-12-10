@@ -11,7 +11,19 @@ The connection cannot create a project, cannot turn public links off for a whole
 
 ---
 
-## 1. Find the project first
+## 1. Do only what the user named
+
+A limit such as 10 photos or 5 logs is a ceiling. It is not a reason to send every file you can see.
+
+- Follow the user’s words. Upload the pictures they named. Write the log they asked for. Do not add a second log, a Friday pack, or a publish because the folder happens to hold more files.
+- A vague request, such as “upload a daily log, the pictures are in this folder,” is not a list of files. Look at the folder, then stop and ask which pictures belong to this log.
+- If the folder has older pictures, pictures that look already used, or more pictures than the request accounts for, name what you found and ask. Do not upload the whole folder while you are unsure.
+- If a report on this project may already contain those photos, check `list_reports` or `get_report` before uploading them again. Ask the user which of those are already done.
+- If you are not sure which pictures, which day, or which action they want, ask one clear question and wait. Do not upload, do not create a log, and do not publish in order to guess.
+
+---
+
+## 2. Find the project first
 
 1. If the user named a project, call `list_projects` with that `query`.
 2. One clear match: use its `proj-…` id for every later call.
@@ -23,11 +35,11 @@ Do not call `get_project` just to guess. Call it when you need the overview. Cal
 
 ---
 
-## 2. Upload photos before any report uses them
+## 3. Upload photos before any report uses them
 
 Never put image bytes, data URLs, or signed upload URLs into a report field.
 
-For each batch of up to **10** photos:
+Send only the photos the user confirmed. A call can carry at most **10** of those photos:
 
 1. Make a full JPEG, PNG, or WebP (25 MB max) and a JPEG preview no wider than **480px** (512 KB max).
 2. Call `create_photo_upload_url` with `contentType`, `byteSize`, and `thumbByteSize` for each file. One call can sign the whole batch.
@@ -42,12 +54,12 @@ Do not print the bearer token or a signed upload URL in the report or in the rep
 
 ---
 
-## 3. Daily log — one log, or up to five
+## 4. Daily log — one log, or up to five
 
 Call `create_daily_log` once. Do not loop it.
 
 - One log: send `accomplishmentSummary` and `scenes` on the call itself.
-- Several logs, including two trades on the same day: send a `logs` array of up to **5**. Each item has its own summary and scenes.
+- Several logs, including two trades on the same day: send a `logs` array of up to **5** only when the user said those are separate logs. Each item has its own summary and scenes.
 - `accomplishmentSummary` is required. Write it from the photos and what the user said.
 - Each scene needs `mediaRef` and `thumbnailMediaRef`.
 - `title` on a scene is the view name. Keep the words the user used. Do not rename a view to "Stop".
@@ -60,7 +72,7 @@ Then call `get_report_share_link` once per report. Give the user `clientPortalUr
 
 ---
 
-## 4. Friday pack — then hand back the public link
+## 5. Friday pack — then hand back the public link
 
 Call `generate_friday_pack`. This tool does **not** call a writing model. You write the words.
 
@@ -81,7 +93,7 @@ This needs a connection with **Read, write, and publish**. If publish is denied,
 
 ---
 
-## 5. Publish when the user asks
+## 6. Publish when the user asks
 
 For a daily log, publish only when the user asks. Use `publish_report`.
 
@@ -93,7 +105,7 @@ For a daily log, publish only when the user asks. Use `publish_report`.
 
 ---
 
-## 6. Notes and replies
+## 7. Notes and replies
 
 A note is a pin on one scene.
 
@@ -107,6 +119,6 @@ A note is a pin on one scene.
 
 ---
 
-## 7. What to say when you are done
+## 8. What to say when you are done
 
 For a daily log, lead with the date and `clientPortalUrl`. For a Friday pack, lead with `publicViewUrl` so the user can share it without signing in. Include a link only when the tool returned it.
