@@ -1,6 +1,6 @@
 ---
 name: sitestories
-description: Work with SiteStories through its MCP server — find a project, upload site photos with previews, write one daily log or a batch of them, build a Friday pack and hand back its public link, publish without emailing clients unless asked, and add or reply to scene notes. Use whenever the user mentions SiteStories, a daily log, a Friday pack, a site photo, a walkthrough, or a note on a scene.
+description: Work with SiteStories through its MCP server — find a project, upload site photos with previews, write one daily log or a batch of them, build a Friday pack and hand back its public link, answer a question about this week’s log including its notes, publish without emailing clients unless asked, and add or reply to scene notes. Use whenever the user mentions SiteStories, a daily log, a Friday pack, a site photo, a walkthrough, or a note on a scene.
 ---
 
 # SiteStories MCP Guide
@@ -31,7 +31,9 @@ A limit such as 10 photos or 5 logs is a ceiling. It is not a reason to send eve
 4. No match: stop. Tell the user to create the project in SiteStories, then call `list_projects` again. Do not invent a project id.
 5. `current_context` is only a hint of the last project this connection touched. Still pass `projectId` on every write.
 
-Do not call `get_project` just to guess. Call it when you need the overview. Call `get_schedule` only when the user asks about the schedule.
+`list_projects` returns **10** projects at a time. Pass `query` with the name they used. Do not walk `offset` unless they asked to see more projects.
+
+Do not call `get_project` just to guess. Call it when you need the overview. Its `recentReports` list is this week only. Call `get_schedule` only when the user asks about the schedule.
 
 ---
 
@@ -68,7 +70,7 @@ Call `create_daily_log` once. Do not loop it.
 
 Then call `get_report_share_link` once per report. Give the user `clientPortalUrl` for each log, with the date beside it. That is the walk for that log. `publicViewUrl` is null while the log is a draft. Do not invent a public link for it.
 
-`list_reports` and `search_reports` are for finding a report, not for dumping every project.
+To see whether a log already exists, use the week window in the next section. Do not list the whole project.
 
 ---
 
@@ -105,20 +107,44 @@ For a daily log, publish only when the user asks. Use `publish_report`.
 
 ---
 
-## 7. Notes and replies
+## 7. When the user asks about a log
 
-A note is a pin on one scene.
+Example: “Do we have a daily log today?”
 
-1. Call `get_report` and copy `nodeId` from the scene. Do not guess it.
-2. `add_scene_pin` needs `projectId`, `reportId`, `nodeId`, `title`, and `uv`.
-   - `uv` is `[x, y]`, each from 0 to 1. `0, 0` is the top left of the photo. `1, 1` is the bottom right.
-   - The author is the person who owns the connection. Do not send an author name.
-   - `status` defaults to `observation`. `list_open_notes` shows `action-required` and `question` only, unless you pass `status: "all"`. Use `question` or `action-required` when the note should stay on the open list.
-3. `reply_to_pin` needs the `pinId` returned by `add_scene_pin` or `list_open_notes`, plus `nodeId` and `message`.
-4. `update_report` with a new `scenes` array **drops the notes** on the old photos. If you only need to change the summary, omit `scenes`.
+1. Find the project, as in section 2.
+2. Call `list_reports` with `packType: "daily-log"`. Leave `withinDays` unset. The server returns the last **7 days**, at most **8** reports. Do not raise `limit`. Do not walk `offset` to collect older logs.
+3. If they asked about today, pick the log whose `dateLabel` is today. If this week has no log for today, say so. Do not search an older week.
+4. Call `get_report` for that one log. Read `accomplishmentSummary`. Then read each scene’s notes: `title`, `status`, `description`, and `replies`.
+5. Lead the answer with the date and the summary. If a note is `question` or `action-required`, include the note and any reply. Mention an `observation` in one line.
+6. Only if the user said the work was last week, or about two weeks ago, call `list_reports` again with `withinDays` **14** or **21**. 21 is the maximum. If you are not sure which week they mean, ask. Do not widen the window to be thorough.
+
+`search_reports` searches that same window inside one project. `projectId` is required. It does not search every project.
+
+`list_open_notes` lists open questions for that same week, at most 12, and each one includes `replyCount` and `latestReply`. Pass `reportId` when you already have the log. For the summary of one log, `get_report` is the source of the notes and the replies.
 
 ---
 
-## 8. What to say when you are done
+## 8. Notes and replies
+
+A note is a pin on one scene. The user does not have to point at a pixel.
+
+When they say to leave a note, such as “the window is due next Wednesday because the shipment is late”:
+
+1. They named the message. Do not study the photo for a defect, and do not invent a problem.
+2. Call `get_report` and copy `nodeId` from the scene. Do not guess it.
+3. If they named the photo or the view, use that scene. If the log has one photo, use it. If several photos and they did not say which, ask which photo.
+4. If they did not point at a spot, send `uv` as `[0.5, 0.5]`, the middle of the photo. Tell them the note is on that photo and they can drag the pin in the walk.
+5. Use `question` when a client or coworker should answer. Use `action-required` when someone needs to do the work. Use `observation` only when the note should stay off the open list.
+6. The author is the person who owns the connection. Do not send an author name.
+
+`uv` is `[x, y]`, each from 0 to 1. `0, 0` is the top left. `1, 1` is the bottom right.
+
+`reply_to_pin` needs the `pinId` from `add_scene_pin`, `get_report`, or `list_open_notes`, plus `nodeId` and `message`.
+
+`update_report` with a new `scenes` array **drops the notes** on the old photos. If you only need to change the summary, omit `scenes`.
+
+---
+
+## 9. What to say when you are done
 
 For a daily log, lead with the date and `clientPortalUrl`. For a Friday pack, lead with `publicViewUrl` so the user can share it without signing in. Include a link only when the tool returned it.

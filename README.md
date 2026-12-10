@@ -15,7 +15,8 @@ npx skills add criptichood/sitestories-skill
 - Upload site photos in a batch, including a small preview, then confirm them before a report can use them.
 - Write one daily log, or up to five in one call, and hand back each log’s walk link.
 - Write a Friday pack, publish it with the public link on and client email off, and hand back the link anyone can open.
-- Add a scene note and a reply without dropping notes that are already on the report.
+- Add a scene note from the words the person gave, in the middle of the photo unless they named a spot, and reply to a note already on the log.
+- When asked about a daily log, read this week first, summarize that log, and include open questions and replies. One call looks back 7 days, and 21 days is as far as it goes.
 
 ## Prerequisites
 
