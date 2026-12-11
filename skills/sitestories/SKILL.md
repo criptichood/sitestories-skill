@@ -1,13 +1,13 @@
 ---
 name: sitestories
-description: Work with SiteStories through its MCP server — find a project, upload site photos with previews, write one daily log or a batch of them, build a Friday pack and hand back its public link, answer a question about this week’s log including its notes, read the project schedule without changing it, publish without emailing clients unless asked, and add or reply to scene notes. Use whenever the user mentions SiteStories, a daily log, a Friday pack, a site photo, a walkthrough, a schedule, or a note on a scene.
+description: Work with SiteStories through its MCP server — find a project, upload site photos with previews, write one daily log or a batch of them, build a Friday pack and hand back its public link, answer a question about this week’s log including its notes, read or update the project schedule when asked, publish without emailing clients unless asked, and add or reply to scene notes. Use whenever the user mentions SiteStories, a daily log, a Friday pack, a site photo, a walkthrough, a schedule, or a note on a scene.
 ---
 
 # SiteStories MCP Guide
 
 Use the `sitestories` MCP server. Follow these rules on every job. A weaker model should follow them in order and not invent a shortcut.
 
-The connection cannot create a project, cannot change the schedule, cannot turn public links off for a whole project, and cannot call a writing model. You write the words. The server stores them.
+The connection cannot create a project, cannot turn public links off for a whole project, and cannot call a writing model. You write the words. The server stores them. A schedule change still needs the person to ask for that change.
 
 ---
 
@@ -161,14 +161,18 @@ Call `get_schedule` when the user asks what is scheduled, what is next, or which
 
 The reply has `scheduleItems` and `currentScheduleItemId`. Use `id`, `name`, `trade`, `startDate`, `endDate`, `status`, and `parentId` from that reply. `status` is `open`, `in-progress`, or `completed`. A task with a `parentId` belongs to that phase.
 
-This connection cannot add a task, change a date, mark a task complete, hide a line, or turn client sharing on. If the user asks for any of those, say the schedule has to be changed in SiteStories. Do not claim you updated it.
+`save_schedule_item` adds or updates one task. Omit `id` to add one. Copy `id` and `parentId` from `get_schedule` when you update. A new task stays hidden from clients unless you send `clientVisible: true`. Changing `status` does not show or hide the task.
+
+`set_schedule_sharing` shows or hides the schedule for signed-in clients. Call it only when the person explicitly asked to show the schedule to clients, or to stop showing it. Do not call it because a task was completed.
+
+Ask before you mark a task `completed`. If they still want a review or a last touch, leave the status as it is. Do not send `clientVisible: true` unless they said that line is ready for the client.
 
 On `create_daily_log`, pass `scheduleItemIds` and `schedulePhaseLabel` only when the user said this log belongs to those tasks. Copy each id from `get_schedule`. Do not invent an id, and do not attach every open task.
 
 Sharing stays with the contractor:
 
 - There is no public schedule link. Do not invent one. Do not add the live schedule to `publicViewUrl`. That address is the photo walk only.
-- A signed-in client sees the schedule only after someone turns sharing on in SiteStories, and only the lines left visible. A hidden phase stays hidden, including its tasks. You cannot see that switch from this connection, so do not promise the client can open the schedule.
+- A signed-in client sees the schedule in the walk sidebar only after `set_schedule_sharing` is on, and only the lines left visible. A hidden phase stays hidden, including its tasks. `get_schedule` shows `clientVisible` so you can tell which lines are held back.
 - Completed is the contractor’s record. It does not by itself show that line to the client. Work can be finished and still held back for a review or a last touch. Leave those lines out of a client message unless the user said to include them.
 
 When they ask what is next for the crew, answer from `open` and `in-progress` items, and name the current item when `currentScheduleItemId` matches. When they are writing for a client, use only what they said is ready to share.

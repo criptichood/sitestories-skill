@@ -17,7 +17,7 @@ npx skills add criptichood/sitestories-skill
 - Write a Friday pack, publish it with the public link on and client email off, and hand back the link anyone can open.
 - Add a scene note from the words the person gave, in the middle of the photo unless they named a spot, and reply to a note already on the log. A Question is any question, including one for a coworker. It is not reserved for the client.
 - When asked about a daily log, read this week first, summarize that log, and include open questions and replies. One call looks back 7 days, and 21 days is as far as it goes.
-- Read the project schedule when asked what is next or which task a log belongs to. This connection cannot add a task, change a date, mark a task complete, or share the schedule. There is no public schedule link.
+- Read the project schedule when asked what is next or which task a log belongs to. Add or update a task only when asked. A new task stays hidden, and marking it complete does not show it to the client. Share the schedule with signed-in clients only when they explicitly ask. There is no public schedule link.
 
 ## Prerequisites
 
