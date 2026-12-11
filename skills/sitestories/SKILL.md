@@ -15,7 +15,7 @@ The connection cannot create a project, cannot turn public links off for a whole
 
 A limit such as 10 photos or 5 logs is a ceiling. It is not a reason to send every file you can see.
 
-- Follow the user’s words. Upload the pictures they named. Write the log they asked for. Do not add a second log, a Friday pack, or a publish because the folder happens to hold more files.
+- Follow the user’s words. Upload the pictures they named. Write the log they asked for. Do not add a second log or a Friday pack because the folder happens to hold more files.
 - A vague request, such as “upload a daily log, the pictures are in this folder,” is not a list of files. Look at the folder, then stop and ask which pictures belong to this log.
 - If the folder has older pictures, pictures that look already used, or more pictures than the request accounts for, name what you found and ask. Do not upload the whole folder while you are unsure.
 - If a report on this project may already contain those photos, check `list_reports` or `get_report` before uploading them again. Ask the user which of those are already done.
@@ -66,11 +66,14 @@ Call `create_daily_log` once. Do not loop it.
 - Each scene needs `mediaRef` and `thumbnailMediaRef`.
 - A before-and-after scene puts the earlier photo in `mediaRef` and the later photo in `comparisonMediaRef`. The Before control shows `mediaRef`. The After control shows `comparisonMediaRef`. Omit `comparisonMediaRef` when the scene has one photo.
 - `title` on a scene is the view name. Keep the words the user used. Do not rename a view to "Stop".
-- Leave `publish` off. A daily log stays a draft unless the user asked to publish it.
+- Send `publish: true`. The user does not have to say “post” or “publish”. A log they asked you to create is published.
+- Leave `publish` off only when they said to keep a draft, leave it for review, or not to publish.
 - Tie the log to schedule tasks only by the rule in section 9.
 - Save each `reportId` the tool returns.
 
-Then call `get_report_share_link` once per report. Give the user `clientPortalUrl` for each log, with the date beside it. That is the walk for that log. `publicViewUrl` is null while the log is a draft. Do not invent a public link for it.
+Then call `publish_report` once per report, unless they asked for a draft. `publish: true` on create stores it as published, and the public link stays off until this call. Use `enablePublicView: true` and `notifyClients: false`. Do not email clients unless they asked. Give them `publicViewUrl` first, with the date beside it. Anyone can open it. Also include `clientPortalUrl`.
+
+If this connection cannot publish, create the log with `publish` omitted and follow section 6. Do not claim it is published.
 
 To see whether a log already exists, use the week window in the next section. Do not list the whole project.
 
@@ -84,26 +87,31 @@ Call `generate_friday_pack`. This tool does **not** call a writing model. You wr
 - Write `lookAheadSummary` and `nextWeekItems` from what the user said is coming. Keep the task list short. The project card shows three tasks. Do not fill this from hidden schedule lines. Section 9 says which schedule lines are safe to mention.
 - `milestoneStatus` is one of `on-schedule`, `awaiting-inspection`, `minor-weather-delay`.
 - Pass `sourceDailyLogIds` and `scenes` with confirmed `mediaRef` and `thumbnailMediaRef`.
-- Leave `publish` off on this call.
+- Leave `publish` off on this call, then publish it in the next step. If they said to keep this pack as a draft, stop after this call and follow section 6.
 
-The pack is a draft. A draft has no public link. Immediately call `publish_report` with that `reportId`:
+Unless they asked for a draft, call `publish_report` with that `reportId`:
 
 - `enablePublicView: true` — turns on this pack’s public link only.
 - `notifyClients: false` — do not email clients unless the user asked.
 
 Then give the user `publicViewUrl` from that response, first, as the link they can share. Anyone can open it. No sign-in. Also include `clientPortalUrl` as the signed-in walk.
 
-This needs a connection with **Read, write, and publish**. If publish is denied, say so and give `clientPortalUrl` from `get_report_share_link` instead. Do not claim a public link is open when `publicViewUrl` is null.
+This needs a connection with **Read, write, and publish**. If publish is denied, say the pack is still a draft and give `clientPortalUrl` from `get_report_share_link`. Do not claim a public link is open when `publicViewUrl` is null.
 
 ---
 
-## 6. Publish when the user asks
+## 6. Say whether it is published
 
-For a daily log, publish only when the user asks. Use `publish_report`.
+A log they asked you to create is published. They do not have to say that word. Use `publish_report` as section 4 and section 5 describe.
 
 - `notifyClients: false` unless they asked to email clients.
-- `enablePublicView: true` only when they want a public link for that report. It does not change other reports.
+- `enablePublicView: true` turns on this report’s public link only. It does not change other reports.
 - Return `publicViewUrl` when it is present, and `clientPortalUrl` either way.
+- If they asked you not to include a link, still say the log is published.
+
+Leave a log as a draft only when they said to keep a draft, leave it for review, or not to publish, or when this connection cannot publish. If the log is a draft, the reply must say **this is still a draft** before anything else. Say that even when you include no link. A missing link is not the same fact: they may have asked you to leave the link out, and a published log can be described without one.
+
+A draft is not private to the person who created it. Every staff member of the company can open it on that project. A client on the project cannot see it. The public link does not open it. Say that when you tell them it is still a draft.
 
 `get_report_share_link` returns `studioUrl` (staff walk), `clientPortalUrl` (signed-in client walk), and `publicViewUrl` (`/v/…`, or null). Do not try to rotate the client link. There is no tool that turns public links off for the whole project.
 
@@ -186,4 +194,6 @@ When they ask what is next for the crew, answer from `open` and `in-progress` it
 
 ## 10. What to say when you are done
 
-For a daily log, lead with the date and `clientPortalUrl`. For a Friday pack, lead with `publicViewUrl` so the user can share it without signing in. Include a link only when the tool returned it.
+If the log is a draft, the first sentence is that it is still a draft. Staff at the company can open it. Clients cannot, and there is no public link. Then give `clientPortalUrl` so they can open it while signed in.
+
+For a published daily log or Friday pack, lead with the date and `publicViewUrl`. Also include `clientPortalUrl`. If they asked you not to include a link, still say it is published. Include a link only when the tool returned it.
