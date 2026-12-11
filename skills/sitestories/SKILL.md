@@ -160,7 +160,7 @@ When they say to leave a note, such as “the window is due next Wednesday becau
 
 Call `get_schedule` when the user asks what is scheduled, what is next, or which task a log belongs to. Pass the `proj-…` id.
 
-The reply has `scheduleItems` and `currentScheduleItemId`. Use `id`, `name`, `trade`, `startDate`, `endDate`, `status`, and `parentId` from that reply. `status` is `open`, `in-progress`, or `completed`. A task with a `parentId` belongs to that phase. You can read every task, including ones added on the schedule page. `agentCanDelete` is true only for a task this connection added less than an hour ago.
+The reply has `scheduleItems`, `currentScheduleItemId`, and `sharedWithClient`. `sharedWithClient` is whether signed-in clients can see this schedule. It stays false until `set_schedule_sharing` is turned on. Use `id`, `name`, `trade`, `startDate`, `endDate`, `status`, and `parentId` from that reply. `status` is `open`, `in-progress`, or `completed`. A task with a `parentId` belongs to that phase. You can read every task, including ones added on the schedule page. `agentCanDelete` is true only for a task this connection added less than an hour ago.
 
 `save_schedule_item` adds or updates one task. Omit `id` to add one. Copy `id` and `parentId` from `get_schedule` when you update. When a task should change, update that task. Do not delete it and add a replacement. A new task stays hidden from clients unless you send `clientVisible: true`. Changing `status` does not show or hide the task.
 
