@@ -1,6 +1,6 @@
 ---
 name: sitestories
-description: Work with SiteStories through its MCP server — find a project, upload site photos with previews, write one daily log or a batch of them, build a Friday pack and hand back its public link, answer a question about this week’s log including its notes, read or update the project schedule when asked, publish without emailing clients unless asked, and add or reply to scene notes. Use whenever the user mentions SiteStories, a daily log, a Friday pack, a site photo, a walkthrough, a schedule, or a note on a scene.
+description: Work with SiteStories through its MCP server — find a project, upload site photos with previews, write one daily log or a batch of them, build a Friday pack and hand back its public link, answer a question about this week’s log including its notes, read or update the project schedule when asked, move a task this connection added into a 30-day recycle bin, publish without emailing clients unless asked, and add or reply to scene notes. Use whenever the user mentions SiteStories, a daily log, a Friday pack, a site photo, a walkthrough, a schedule, or a note on a scene.
 ---
 
 # SiteStories MCP Guide
@@ -155,15 +155,17 @@ When they say to leave a note, such as “the window is due next Wednesday becau
 
 ---
 
-## 9. Schedule — read it, and leave it unchanged
+## 9. Schedule — read it, and change it only when asked
 
 Call `get_schedule` when the user asks what is scheduled, what is next, or which task a log belongs to. Pass the `proj-…` id.
 
-The reply has `scheduleItems` and `currentScheduleItemId`. Use `id`, `name`, `trade`, `startDate`, `endDate`, `status`, and `parentId` from that reply. `status` is `open`, `in-progress`, or `completed`. A task with a `parentId` belongs to that phase.
+The reply has `scheduleItems` and `currentScheduleItemId`. Use `id`, `name`, `trade`, `startDate`, `endDate`, `status`, and `parentId` from that reply. `status` is `open`, `in-progress`, or `completed`. A task with a `parentId` belongs to that phase. `agentCanDelete` is true only for a task this connection added. You can read every task, including ones added on the schedule page.
 
 `save_schedule_item` adds or updates one task. Omit `id` to add one. Copy `id` and `parentId` from `get_schedule` when you update. A new task stays hidden from clients unless you send `clientVisible: true`. Changing `status` does not show or hide the task.
 
 `set_schedule_sharing` shows or hides the schedule for signed-in clients. Call it only when the person explicitly asked to show the schedule to clients, or to stop showing it. Do not call it because a task was completed.
+
+`delete_schedule_item` moves a task this connection added into the recycle bin for 30 days. It is not a final delete. Do not say the task is gone forever. Nested tasks this connection also added move with it. If the task was added in SiteStories, or a nested task was, the call is refused — tell the person to remove it on the schedule page. `list_schedule_recycle_bin` lists what is waiting and the day each task leaves the bin. `restore_schedule_item` puts one task back. Any staff connection on the project can restore a task. There is no tool that empties the bin. Emptying the bin, and removing a task from the schedule page, are final and happen in SiteStories.
 
 Ask before you mark a task `completed`. If they still want a review or a last touch, leave the status as it is. Do not send `clientVisible: true` unless they said that line is ready for the client.
 
