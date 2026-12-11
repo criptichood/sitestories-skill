@@ -64,6 +64,7 @@ Call `create_daily_log` once. Do not loop it.
 - Several logs, including two trades on the same day: send a `logs` array of up to **5** only when the user said those are separate logs. Each item has its own summary and scenes.
 - `accomplishmentSummary` is required. Write it from the photos and what the user said.
 - Each scene needs `mediaRef` and `thumbnailMediaRef`.
+- A before-and-after scene puts the earlier photo in `mediaRef` and the later photo in `comparisonMediaRef`. The Before control shows `mediaRef`. The After control shows `comparisonMediaRef`. Omit `comparisonMediaRef` when the scene has one photo.
 - `title` on a scene is the view name. Keep the words the user used. Do not rename a view to "Stop".
 - Leave `publish` off. A daily log stays a draft unless the user asked to publish it.
 - Tie the log to schedule tasks only by the rule in section 9.
